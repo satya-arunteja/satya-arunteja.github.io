@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Leave room for the fixed header when jumping to #anchors. */
+[id] {
+  scroll-margin-top: 5rem;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-gray-900 dark:bg-slate-900 dark:text-gray-100;
+  }
+}
+
+/* ---------- Path: ID cards that turn over ---------- */
+/* Both faces sit in the same grid cell, so the card is as tall as its taller face. */
+.idcard { perspective: 1200px; }
+.idcard-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.idcard-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.idcard-back { transform: rotateY(180deg); }
+.idcard[data-flipped='true'] .idcard-inner { transform: rotateY(180deg); }
+@media (hover: hover) {
+  .idcard:hover .idcard-inner { transform: rotateY(180deg); }
+}
+
+/* People who ask for less motion get a plain cross-fade instead of a turn. */
+@media (prefers-reduced-motion: reduce) {
+  .idcard-inner, .idcard:hover .idcard-inner, .idcard[data-flipped='true'] .idcard-inner { transform: none; transition: none; }
+  .idcard-back { transform: none; opacity: 0; transition: opacity 0.2s; }
+  .idcard[data-flipped='true'] .idcard-back { opacity: 1; }
+  .idcard[data-flipped='true'] .idcard-face:not(.idcard-back) { opacity: 0; }
+  @media (hover: hover) {
+    .idcard:hover .idcard-back { opacity: 1; }
+    .idcard:hover .idcard-face:not(.idcard-back) { opacity: 0; }
+  }
+}
